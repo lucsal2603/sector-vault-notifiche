@@ -1,0 +1,22 @@
+name: Notifiche Sector Vault
+
+# Ogni 10 minuti chiama l'endpoint del sito, che controlla se ci sono news
+# nuove e invia le notifiche push. È il "timer" che tiene vive le notifiche
+# (il piano gratuito di Vercel farebbe girare il cron solo 1 volta al giorno).
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {} # per lanciarlo a mano dalla scheda Actions
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Controlla e invia le notifiche
+        run: |
+          code=$(curl -s -o /tmp/out.json -w "%{http_code}" \
+            "https://scia-lovat.vercel.app/api/notifiche?key=${{ secrets.CRON_SECRET }}")
+          echo "HTTP $code"
+          cat /tmp/out.json || true
+          echo
+          test "$code" = "200"
